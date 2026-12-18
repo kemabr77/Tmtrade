@@ -1,4 +1,4 @@
-export const cgToBinanceMap: Record<string, string> = {
+export const CG_TO_BINANCE: Record<string, string> = {
   bitcoin: 'BTCUSDT',
   ethereum: 'ETHUSDT',
   solana: 'SOLUSDT',
@@ -10,7 +10,7 @@ export const cgToBinanceMap: Record<string, string> = {
 };
 
 export function cgToBinance(id: string): string {
-  return cgToBinanceMap[id.toLowerCase()] || `${id.toUpperCase()}USDT`;
+  return CG_TO_BINANCE[id.toLowerCase()] || `${id.toUpperCase()}USDT`;
 }
 
 export default cgToBinance;
