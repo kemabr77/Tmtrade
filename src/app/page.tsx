@@ -51,9 +51,11 @@ export default function TMTradeApp() {
         const res = await fetch('https://binance.com');
         const list = await res.json();
         const map: Record<string, number> = {};
-        list.forEach((item: any) => {
-          if (PAIRS.some((p) => p.id === item.symbol)) map[item.symbol] = parseFloat(item.price);
-        });
+        if (Array.isArray(list)) {
+          list.forEach((item: any) => {
+            if (PAIRS.some((p) => p.id === item.symbol)) map[item.symbol] = parseFloat(item.price);
+          });
+        }
         setPrices(map);
         if (map[pair]) {
           setHistory((prev) => [...prev.slice(-49), map[pair]]);
@@ -381,4 +383,34 @@ export default function TMTradeApp() {
                     </div>
                     {w.status === 'PENDING' ? (
                       <div className="flex gap-1">
-                        <button onClick={() => updateAdmin({ txId: w.id, txStatus: 'COMPLETED' })} className="bg-emerald-500 text-black font-bold px-2.5 py-1 rounded">Onayla</but
+                        <button onClick={() => updateAdmin({ txId: w.id, txStatus: 'COMPLETED' })} className="bg-emerald-500 text-black font-bold px-2.5 py-1 rounded">Onayla</button>
+                        <button onClick={() => updateAdmin({ txId: w.id, txStatus: 'REJECTED' })} className="bg-red-500 text-white font-bold px-2.5 py-1 rounded">Reddet</button>
+                      </div>
+                    ) : (
+                      <span className="text-gray-400 font-bold">{w.status}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold text-gray-400 mb-2">KULLANICILAR ({adminData.users?.length || 0})</h3>
+              <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                {adminData.users?.map((u: any) => (
+                  <div key={u.id} className="bg-[#0b0e14] px-3 py-2 rounded-lg flex items-center justify-between text-xs">
+                    <span>{u.email} {u.isAdmin ? '(Admin)' : ''}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-emerald-400 font-bold">${u.realBalance.toFixed(2)}</span>
+                      <button onClick={() => updateAdmin({ targetUserId: u.id, addBalance: 50 })} className="bg-gray-800 px-2 py-0.5 rounded hover:bg-gray-700">+$50 Ekle</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
