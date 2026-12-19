@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  password     String
+  realBalance  Float         @default(0)
+  demoBalance  Float         @default(10000)
+  isAdmin      Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  trades       Trade[]
+  transactions Transaction[]
+}
+
+model Trade {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  pair       String
+  direction  String   // "UP" veya "DOWN"
+  amount     Float
+  payoutRate Int
+  entryPrice Float
+  closePrice Float?
+  account    String   // "REAL" veya "DEMO"
+  status     String   @default("OPEN") // "OPEN", "WIN", "LOSS"
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // "DEPOSIT" veya "WITHDRAW"
+  amount    Float
+  wallet    String?
+  paymentId String?  @unique
+  status    String   @default("PENDING") // "PENDING", "COMPLETED", "REJECTED"
+  createdAt DateTime @default(now())
+}
+
+model Settings {
+  id         Int   @id @default(1)
+  payoutRate Int   @default(88)
+  minDeposit Float @default(10)
+}
